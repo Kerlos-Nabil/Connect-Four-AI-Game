@@ -213,7 +213,9 @@ class ConnectFourGUI:
             self._schedule(DROP_DELAY, self.animate_drop, col, target_row, player, on_complete, row + 1)
         else:
             self.board[target_row][col] = player
-            on_complete(player)
+            # Flush the final canvas frame and yield to the event loop before showing alerts
+            self.canvas.update_idletasks()
+            self._schedule(DROP_DELAY, on_complete, player)
 
     def on_click(self, event):
         """Handle human player column selection when input is unlocked."""
@@ -287,6 +289,7 @@ class ConnectFourGUI:
                 winner_text = "You win!" if player == PLAYER_1 else "AI wins!"
             self.status_var.set(winner_text)
             self.is_busy = True
+            self.root.update_idletasks()
             messagebox.showinfo("Winner", winner_text)
             if not self._closed:
                 self.reset_game()
@@ -295,6 +298,7 @@ class ConnectFourGUI:
         if is_board_full(self.board):
             self.status_var.set("Draw!")
             self.is_busy = True
+            self.root.update_idletasks()
             messagebox.showinfo("Draw", "Draw!")
             if not self._closed:
                 self.reset_game()
